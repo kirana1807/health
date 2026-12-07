@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseTrack — Personal Health Monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12h4l3-7 4 14 3-7h4" />
+          </svg>
+        </div>
+        <div>
+          <h1>PulseTrack</h1>
+          <p class="subtitle">Personal Health &amp; Vitals Monitor</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="unit-toggle" role="group" aria-label="Temperature unit">
+          <button type="button" id="unit-c" class="unit-btn active" data-unit="C">&deg;C</button>
+          <button type="button" id="unit-f" class="unit-btn" data-unit="F">&deg;F</button>
+        </div>
+        <button type="button" id="export-csv-btn" class="btn btn-secondary">Export CSV</button>
+        <button type="button" id="reset-sample-btn" class="btn btn-ghost" title="Restore 7-day sample readings">Reset Demo</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Latest Vitals Summary Cards -->
+      <section aria-labelledby="vitals-heading">
+        <div class="section-header">
+          <h2 id="vitals-heading">Latest Vitals</h2>
+          <span id="last-updated-label" class="muted-label">No readings yet</span>
+        </div>
+
+        <div class="vitals-grid">
+          <article class="vital-card" id="card-hr">
+            <div class="vital-top">
+              <span class="vital-label">Heart Rate</span>
+              <span class="status-badge" id="badge-hr">—</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="val-hr">—</span>
+              <span class="vital-unit">bpm</span>
+            </div>
+            <p class="vital-range">Normal resting: 60–100 bpm</p>
+          </article>
+
+          <article class="vital-card" id="card-bp">
+            <div class="vital-top">
+              <span class="vital-label">Blood Pressure</span>
+              <span class="status-badge" id="badge-bp">—</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="val-bp">—</span>
+              <span class="vital-unit">mmHg</span>
+            </div>
+            <p class="vital-range">Normal: &lt;120 / &lt;80 mmHg</p>
+          </article>
+
+          <article class="vital-card" id="card-spo2">
+            <div class="vital-top">
+              <span class="vital-label">Blood Oxygen (SpO₂)</span>
+              <span class="status-badge" id="badge-spo2">—</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="val-spo2">—</span>
+              <span class="vital-unit">%</span>
+            </div>
+            <p class="vital-range">Normal: 95–100%</p>
+          </article>
+
+          <article class="vital-card" id="card-temp">
+            <div class="vital-top">
+              <span class="vital-label">Body Temperature</span>
+              <span class="status-badge" id="badge-temp">—</span>
+            </div>
+            <div class="vital-value-row">
+              <span class="vital-value" id="val-temp">—</span>
+              <span class="vital-unit" id="unit-temp-label">&deg;C</span>
+            </div>
+            <p class="vital-range" id="range-temp-label">Normal: 36.1–37.2 &deg;C</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Log Vitals + Chart & Wellness -->
+      <div class="dashboard-grid">
+        <!-- Log Form -->
+        <section class="panel" aria-labelledby="log-heading">
+          <div class="panel-header">
+            <h2 id="log-heading">Log New Reading</h2>
+          </div>
+
+          <form id="vitals-form" class="vitals-form" novalidate>
+            <div class="form-row">
+              <div class="field">
+                <label for="input-hr">Heart Rate (bpm)</label>
+                <input type="number" id="input-hr" min="30" max="220" step="1" placeholder="72" required />
+              </div>
+              <div class="field">
+                <label for="input-spo2">SpO₂ (%)</label>
+                <input type="number" id="input-spo2" min="70" max="100" step="1" placeholder="98" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="input-sys">Systolic BP (mmHg)</label>
+                <input type="number" id="input-sys" min="60" max="250" step="1" placeholder="118" required />
+              </div>
+              <div class="field">
+                <label for="input-dia">Diastolic BP (mmHg)</label>
+                <input type="number" id="input-dia" min="40" max="150" step="1" placeholder="76" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="field">
+                <label for="input-temp">Temperature (<span id="form-temp-unit">&deg;C</span>)</label>
+                <input type="number" id="input-temp" min="33" max="43" step="0.1" placeholder="36.6" required />
+              </div>
+              <div class="field">
+                <label for="input-time">Date &amp; Time</label>
+                <input type="datetime-local" id="input-time" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="input-note">Note (optional)</label>
+              <input type="text" id="input-note" maxlength="100" placeholder="e.g., Morning resting, after walk" />
+            </div>
+
+            <p id="form-feedback" class="form-feedback" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="btn btn-primary btn-full">Save Reading</button>
+          </form>
+        </section>
+
+        <!-- Trends Chart + Daily Habits -->
+        <div class="right-column">
+          <section class="panel" aria-labelledby="trends-heading">
+            <div class="panel-header panel-header-wrap">
+              <h2 id="trends-heading">Vitals Trend</h2>
+              <div class="chart-tabs" role="tablist" aria-label="Select vital metric">
+                <button type="button" class="tab-btn active" data-metric="hr" role="tab" aria-selected="true">Heart Rate</button>
+                <button type="button" class="tab-btn" data-metric="bp" role="tab" aria-selected="false">Blood Pressure</button>
+                <button type="button" class="tab-btn" data-metric="spo2" role="tab" aria-selected="false">SpO₂</button>
+                <button type="button" class="tab-btn" data-metric="temp" role="tab" aria-selected="false">Temperature</button>
+              </div>
+            </div>
+
+            <div class="chart-container">
+              <svg id="trend-chart" viewBox="0 0 640 240" preserveAspectRatio="none" aria-label="Vitals trend chart"></svg>
+              <div id="chart-tooltip" class="chart-tooltip" hidden></div>
+              <p id="chart-empty" class="empty-state" hidden>Add at least two readings to view trends.</p>
+            </div>
+          </section>
+
+          <section class="panel wellness-panel" aria-labelledby="habits-heading">
+            <div class="panel-header">
+              <h2 id="habits-heading">Today's Wellness</h2>
+              <span class="muted-label" id="today-date-label"></span>
+            </div>
+
+            <div class="habits-grid">
+              <div class="habit-box">
+                <div class="habit-header">
+                  <span>Water Intake</span>
+                  <strong id="water-readout">0 / 8 glasses</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill" id="water-progress" style="width: 0%"></div>
+                </div>
+                <div class="habit-actions">
+                  <button type="button" id="water-minus" class="btn-icon" aria-label="Remove one glass of water">−</button>
+                  <button type="button" id="water-plus" class="btn-icon" aria-label="Add one glass of water">+</button>
+                </div>
+              </div>
+
+              <div class="habit-box">
+                <div class="habit-header">
+                  <span>Daily Steps</span>
+                  <strong id="steps-readout">0 / 8,000</strong>
+                </div>
+                <div class="progress-track">
+                  <div class="progress-fill progress-steps" id="steps-progress" style="width: 0%"></div>
+                </div>
+                <div class="habit-actions">
+                  <input type="number" id="steps-input" min="0" max="100000" step="100" placeholder="Update steps" aria-label="Update today's steps" />
+                  <button type="button" id="steps-save-btn" class="btn btn-secondary btn-sm">Set</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <section class="panel" aria-labelledby="history-heading">
+        <div class="panel-header panel-header-wrap">
+          <h2 id="history-heading">Reading History</h2>
+          <div class="history-controls">
+            <input type="search" id="history-search" placeholder="Filter notes..." aria-label="Filter reading notes" />
+            <select id="history-filter" aria-label="Filter by status">
+              <option value="all">All statuses</option>
+              <option value="normal">Normal only</option>
+              <option value="attention">Needs attention</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Heart Rate</th>
+                <th>Blood Pressure</th>
+                <th>SpO₂</th>
+                <th>Temp</th>
+                <th>Status</th>
+                <th>Note</th>
+                <th><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody"></tbody>
+          </table>
+          <p id="history-empty" class="empty-state" hidden>No matching readings found.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p><strong>Disclaimer:</strong> PulseTrack is for personal wellness tracking only and does not provide medical advice or diagnosis. Consult a healthcare professional for medical concerns.</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
